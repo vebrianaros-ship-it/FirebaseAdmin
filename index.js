@@ -1,8 +1,29 @@
-import { registerRootComponent } from 'expo';
+const admin = require("firebase-admin");
+const serviceAccount = require("./serviceAccountKey.json");
 
-import App from './App';
+// Inisialisasi Firebase Admin
+admin.initializeApp({
+  credential: admin.credential.cert(serviceAccount),
+});
 
-// registerRootComponent calls AppRegistry.registerComponent('main', () => App);
-// It also ensures that whether you load the app in Expo Go or in a native build,
-// the environment is set up appropriately
-registerRootComponent(App);
+// Token device yang kamu dapat dari React Native app
+const registrationToken = "";
+
+const message = {
+  notification: {
+    title: "Halo dari FCM!",
+    body: "Ini pesan push notifikasi dari Node.js",
+  },
+  token: registrationToken,
+};
+
+// Kirim pesan
+admin
+  .messaging()
+  .send(message)
+  .then((response) => {
+    console.log("Pesan terkirim:", response);
+  })
+  .catch((error) => {
+    console.error("Gagal kirim pesan:", error);
+  });
